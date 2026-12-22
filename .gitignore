@@ -1,0 +1,9 @@
+/.lake/
+/lake-packages/
+.colab_sessions.json*
+*.aux
+*.log
+*.out
+*.toc
+.DS_Store
+__pycache__/

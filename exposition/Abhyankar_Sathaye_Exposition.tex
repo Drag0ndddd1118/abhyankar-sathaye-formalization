@@ -1,0 +1,82 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue,
+  pdftitle={Disproof of the Abhyankar-Sathaye Embedding Conjecture in Dimensions n >= 4: Lean 4 Formalization},
+  pdfauthor={Qin Zhao}
+}
+
+\newtheorem{theorem}{Theorem}
+
+\title{\textbf{Disproof of the Abhyankar--Sathaye Embedding Conjecture\\
+in Every Dimension $n \ge 4$: Formal Lean~4 Verification}}
+\author{Qin Zhao\\
+\small\texttt{https://github.com/Drag0ndddd1118/abhyankar-sathaye-formalization}}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a concise mathematical exposition and verification report for a self-contained Lean~4 (\texttt{v4.34.1}) formalization disproving the \textbf{Abhyankar--Sathaye embedding conjecture} over $\mathbb{C}$ (hence over a $\mathbb{Q}$-algebra of characteristic zero) in every dimension $n \ge 4$ (MathDB problem \texttt{u62a24070ec4}). Explicitly, for every integer $n \ge 4$ we exhibit a polynomial $F \in \mathbb{C}[X_0,\dots,X_{n-1}]$ whose zero locus is isomorphic to affine $(n-1)$-space—i.e., $\mathbb{C}[X_0,\dots,X_{n-1}]/(F) \simeq_{\mathbb{C}} \mathbb{C}[Y_0,\dots,Y_{n-2}]$—yet $F$ is not a coordinate of $\mathbb{C}[X_0,\dots,X_{n-1}]$ because $F$ possesses an explicit critical point in the fiber $F = -1$ where all partial derivatives vanish. The complete Lean~4 dependency closure comprises only 17 source files over Mathlib with zero \texttt{sorry}, zero \texttt{meta}, zero \texttt{opaque}, and zero custom axioms, depending strictly on \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Main Result}
+
+The Abhyankar--Sathaye embedding conjecture asks whether every polynomial $F \in A[X_0,\dots,X_{n-1}]$ over a $\mathbb{Q}$-algebra $A$ satisfying $A[X_0,\dots,X_{n-1}]/(F) \cong_A A[Y_0,\dots,Y_{n-2}]$ must be an $A$-coordinate, i.e., the image of a standard variable $X_i$ under some $A$-algebra automorphism of $A[X_0,\dots,X_{n-1}]$. While the Abhyankar--Moh--Suzuki theorem confirms this for $n = 2$ over characteristic-zero fields, the following machine-checked theorem refutes the conjecture for every $n \ge 4$ over $\mathbb{C}$.
+
+\begin{theorem}[Counterexample to Abhyankar--Sathaye for $n \ge 4$; \texttt{Submission.solution}]
+For every integer $n \ge 4$, there exists a polynomial $F \in \mathbb{C}[X_0,\dots,X_{n-1}]$ such that:
+\begin{enumerate}
+\item There is a $\mathbb{C}$-algebra isomorphism
+\[
+\mathbb{C}[X_0,\dots,X_{n-1}] \big/ (F) \;\simeq_{\mathbb{C}}\; \mathbb{C}[Y_0,\dots,Y_{n-2}];
+\]
+\item There do not exist any $\mathbb{C}$-algebra automorphism $\Phi \in \mathrm{Aut}_{\mathbb{C}}\bigl(\mathbb{C}[X_0,\dots,X_{n-1}]\bigr)$ and index $i \in \{0,\dots,n-1\}$ with $\Phi(X_i) = F$.
+\end{enumerate}
+Moreover, in the base dimension $n = 4$ (\texttt{OAI.AbhyankarSathaye.counterexample}), the explicit polynomial $F \in \mathbb{C}[X_0,X_1,X_2,X_3]$ admits an explicit point $p \in \mathbb{C}^4$ satisfying $F(p) = -1$ and $\frac{\partial F}{\partial X_i}(p) = 0$ for all $i \in \{0,1,2,3\}$.
+\end{theorem}
+
+\section{Proof Architecture and Module Structure}
+
+The formalization under \texttt{OAI/\allowbreak AlgebraicGeometry/\allowbreak AbhyankarSathaye/} consists of 15 self-contained Lean~4 modules over Mathlib (zero external \texttt{OAI} dependencies), organized into four stages:
+
+\begin{itemize}
+\item \textbf{Explicit Hypersurface \& Quotient Presentation} (\texttt{Plane}, \texttt{Presentation}, \texttt{Linear\-Presentation}, \texttt{Linear\-Elimination}, \texttt{Identities}, \texttt{Quotient}): constructs the 4-variable polynomial $F \in \mathbb{C}[X_0,X_1,X_2,X_3]$, establishes the algebraic elimination identities modulo $(F)$, and sets up the quotient ring presentation $\mathbb{C}[X_0,X_1,X_2,X_3]/(F)$.
+\item \textbf{Explicit Fiber Isomorphism $\mathbb{C}[X_0,\dots,X_3]/(F) \simeq_{\mathbb{C}} \mathbb{C}[Y_0,Y_1,Y_2]$} (\texttt{Fiber}, \texttt{FiberFormulas}, \texttt{Lifting}, \texttt{LiftingIdentities}, \texttt{Reconstruction}): defines explicit mutually inverse $\mathbb{C}$-algebra homomorphisms between the quotient ring and the 3-variable polynomial ring, certifying \texttt{fiberEquiv} purely algebraically.
+\item \textbf{Critical-Point Obstruction to Being a Coordinate} (\texttt{CriticalPoint}, \texttt{NonCoordinate}): exhibits an explicit critical point $p \in \mathbb{C}^4$ where every partial derivative $\partial F / \partial X_i$ vanishes while $F(p) = -1$. By the multivariate chain rule for polynomial automorphisms, any coordinate $G = \Phi(X_i)$ has a nowhere-vanishing Jacobian gradient (since $\Phi^{-1}$ yields $\sum_j (\partial \Phi^{-1}_i / \partial X_j)(\Phi(x)) \cdot (\partial G / \partial X_j)(x) = 1$), immediately ruling out $F = \Phi(X_i)$.
+\item \textbf{Arbitrary-Dimension Stabilization} (\texttt{Stabilization}, \texttt{Counterexample}): adjoins $n - 4$ free variables to lift the 4-dimensional counterexample to every $n \ge 4$, preserving both the quotient isomorphism with $\mathbb{C}[Y_0,\dots,Y_{n-2}]$ and the critical-point non-coordinate obstruction.
+\end{itemize}
+
+\section{Verification and Hygiene Audit}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Audit Dimension & Verified Result \\
+\midrule
+Toolchain & \texttt{leanprover/lean4:v4.34.1} (\texttt{autoImplicit = false}, \texttt{relaxedAutoImplicit = false}) \\
+Mathlib Pin & \texttt{d13f23b723b8a846827a245b89c10fc7d3f11612} \\
+Source Footprint & 17 \texttt{.lean} files (15 in \texttt{OAI/.../AbhyankarSathaye/}, \texttt{AbhyankarSathaye.lean}, \texttt{Submission.lean}) \\
+Static Hygiene & \textbf{0} \texttt{sorry}/\texttt{admit}, \textbf{0} \texttt{meta}/\texttt{elab}/\texttt{macro}, \textbf{0} \texttt{import Lean}, \textbf{0} \texttt{opaque}, \textbf{0} custom \texttt{axiom} \\
+Kernel Axioms & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\bottomrule
+\end{tabular}
+\caption{Verification summary for \texttt{Drag0ndddd1118/abhyankar-sathaye-formalization}.}
+\end{table}
+
+\paragraph{Reproducibility.}
+Running \texttt{lake exe cache get \&\& lake build AbhyankarSathaye Submission} compiles the entire formalization cleanly with zero errors, and \texttt{\#print axioms Submission.solution} confirms that the disproof relies solely on Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\end{document}
